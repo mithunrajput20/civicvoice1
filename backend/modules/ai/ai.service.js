@@ -1,104 +1,104 @@
 const fs = require("fs/promises");
 const path = require("path");
 
-const AI_API_URL = process.env.AI_API_URL || "http://127.0.0.1:8000";
-const AI_TIMEOUT_MS = Number(process.env.AI_TIMEOUT_MS || 12000);
+// const AI_API_URL = process.env.AI_API_URL || "http://127.0.0.1:8000";
+// const AI_TIMEOUT_MS = Number(process.env.AI_TIMEOUT_MS || 12000);
 
-// const classifyFallback = (inputText = "") => {
-//  const text = inputText.toLowerCase();
+exports.classifyFallback = (inputText = "") => {
+ const text = inputText.toLowerCase();
 
-//  if (text.includes("garbage")) {
-//   return { category: "Garbage", department: "Sanitation Department", source: "fallback" };
+ if (text.includes("garbage")) {
+  return { category: "Garbage", department: "Sanitation Department", source: "fallback" };
+ }
+
+ if (text.includes("pothole")) {
+  return { category: "Road Damage", department: "Roads Department", source: "fallback" };
+ }
+
+ if (text.includes("streetlight")) {
+  return { category: "Streetlight", department: "Electricity Department", source: "fallback" };
+ }
+
+ if (text.includes("water")) {
+  return { category: "Water Leak", department: "Water Department", source: "fallback" };
+ }
+
+ return { category: "General", department: "General Maintenance", source: "fallback" };
+};
+
+// const buildAnalyzeForm = async (text, imagePath) => {
+//  const form = new FormData();
+//  form.append("text", text || "");
+
+//  if (imagePath) {
+//     const isRemoteUrl = /^https?:\/\//i.test(imagePath);
+
+//     if (isRemoteUrl) {
+//      const imageResponse = await fetch(imagePath);
+
+//      if (!imageResponse.ok) {
+//         throw new Error(`Could not download image from URL: ${imageResponse.status}`);
+//      }
+
+//      const fileBuffer = Buffer.from(await imageResponse.arrayBuffer());
+//      const urlPathname = new URL(imagePath).pathname;
+//      const fileNameFromUrl = path.basename(urlPathname) || "complaint-image.jpg";
+//      form.append("image", new Blob([fileBuffer]), fileNameFromUrl);
+//     } else {
+//      const fileBuffer = await fs.readFile(imagePath);
+//      const fileName = path.basename(imagePath);
+//      form.append("image", new Blob([fileBuffer]), fileName);
+//     }
 //  }
 
-//  if (text.includes("pothole")) {
-//   return { category: "Road Damage", department: "Roads Department", source: "fallback" };
-//  }
-
-//  if (text.includes("streetlight")) {
-//   return { category: "Streetlight", department: "Electricity Department", source: "fallback" };
-//  }
-
-//  if (text.includes("water")) {
-//   return { category: "Water Leak", department: "Water Department", source: "fallback" };
-//  }
-
-//  return { category: "General", department: "General Maintenance", source: "fallback" };
+//  return form;
 // };
 
-const buildAnalyzeForm = async (text, imagePath) => {
- const form = new FormData();
- form.append("text", text || "");
+// exports.classifyComplaint = async ({ text, imagePath }) => {
+//  const controller = new AbortController();
+//  const timeout = setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
 
- if (imagePath) {
-    const isRemoteUrl = /^https?:\/\//i.test(imagePath);
+//  try {
+//   const form = await buildAnalyzeForm(text, imagePath);
 
-    if (isRemoteUrl) {
-     const imageResponse = await fetch(imagePath);
+//   const response = await fetch(`${AI_API_URL}/analyze`, {
+//    method: "POST",
+//    body: form,
+//    signal: controller.signal
+//   });
 
-     if (!imageResponse.ok) {
-        throw new Error(`Could not download image from URL: ${imageResponse.status}`);
-     }
+//   if (!response.ok) {
+//    throw new Error(`AI API error: ${response.status}`);
+//   }
 
-     const fileBuffer = Buffer.from(await imageResponse.arrayBuffer());
-     const urlPathname = new URL(imagePath).pathname;
-     const fileNameFromUrl = path.basename(urlPathname) || "complaint-image.jpg";
-     form.append("image", new Blob([fileBuffer]), fileNameFromUrl);
-    } else {
-     const fileBuffer = await fs.readFile(imagePath);
-     const fileName = path.basename(imagePath);
-     form.append("image", new Blob([fileBuffer]), fileName);
-    }
- }
+//   const payload = await response.json();
+//   const analysis = payload?.analysis;
 
- return form;
-};
+//   if (!analysis?.category || !analysis?.department) {
+//    throw new Error("Invalid AI response schema");
+//   }
 
-exports.classifyComplaint = async ({ text, imagePath }) => {
- const controller = new AbortController();
- const timeout = setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
+//   return {
+//    category: analysis.category,
+//    department: analysis.department,
+//    source: analysis.source || "ai",
+//    urgency: analysis.urgency,
+//    priorityScore: analysis.priority_score,
+//    confidence: analysis.confidence,
+//    keywords: analysis.keywords || []
+//   };
+//  } catch (error) {
+//     console.error("AI integration failed:", {
+//     message: error.message,
+//     imagePath: imagePath || null
+//    });
 
- try {
-  const form = await buildAnalyzeForm(text, imagePath);
+//    if (error.name === "AbortError") {
+//     throw new Error(`AI request timed out after ${AI_TIMEOUT_MS}ms`);
+//    }
 
-  const response = await fetch(`${AI_API_URL}/analyze`, {
-   method: "POST",
-   body: form,
-   signal: controller.signal
-  });
-
-  if (!response.ok) {
-   throw new Error(`AI API error: ${response.status}`);
-  }
-
-  const payload = await response.json();
-  const analysis = payload?.analysis;
-
-  if (!analysis?.category || !analysis?.department) {
-   throw new Error("Invalid AI response schema");
-  }
-
-  return {
-   category: analysis.category,
-   department: analysis.department,
-   source: analysis.source || "ai",
-   urgency: analysis.urgency,
-   priorityScore: analysis.priority_score,
-   confidence: analysis.confidence,
-   keywords: analysis.keywords || []
-  };
- } catch (error) {
-    console.error("AI integration failed:", {
-    message: error.message,
-    imagePath: imagePath || null
-   });
-
-   if (error.name === "AbortError") {
-    throw new Error(`AI request timed out after ${AI_TIMEOUT_MS}ms`);
-   }
-
-   throw error;
- } finally {
-  clearTimeout(timeout);
- }
-};
+//    throw error;
+//  } finally {
+//   clearTimeout(timeout);
+//  }
+// };

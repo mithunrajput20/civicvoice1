@@ -1,3 +1,5 @@
+process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
+
 const express = require("express");
 const cors = require("cors");
 const dotenv = require("dotenv");
@@ -6,6 +8,8 @@ dotenv.config();
 
 const authRoutes = require("./modules/auth/auth.routes");
 const complaintRoutes = require("./modules/complaint/complaint.routes");
+const adminRoutes = require("./modules/admin/admin.routes");
+
 const { sendError } = require("./utils/error");
 
 const connectDB = require("./config/db");
@@ -19,6 +23,7 @@ connectDB();
 
 app.use("/api/auth",authRoutes);
 app.use("/api/complaints",complaintRoutes);
+app.use("/api/admin" ,adminRoutes)
 app.use("/uploads",express.static("uploads"));
 
 app.get("/", (req,res)=>{

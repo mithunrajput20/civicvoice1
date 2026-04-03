@@ -1,36 +1,47 @@
+/* Base card style */
 .complaint-card {
-  border: 1px solid rgba(108, 92, 70, 0.2);
   border-radius: 16px;
   padding: 20px;
-  background: linear-gradient(150deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.56));
+  background: rgba(255, 255, 255, 0.75);
   box-shadow: 0 8px 22px rgba(95, 76, 54, 0.14);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(108, 92, 70, 0.15);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
+.complaint-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(95, 76, 54, 0.2);
+}
+
+/* Header */
 .complaint-card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
+  margin-bottom: 12px;
 }
 
 .complaint-card-header h3 {
   margin: 0;
   font-size: 18px;
   color: #2f2a24;
+  font-weight: 700;
 }
 
 .status-chip {
   text-transform: capitalize;
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  padding: 6px 11px;
+  padding: 6px 12px;
   border-radius: 999px;
   border: 1px solid transparent;
+  transition: background 0.2s, color 0.2s;
 }
 
+/* Status colors */
 .status-pending {
   background: rgba(255, 205, 117, 0.25);
   color: #845827;
@@ -55,33 +66,43 @@
   border-color: rgba(95, 140, 101, 0.35);
 }
 
+/* Description */
 .complaint-description {
   margin: 12px 0 16px;
   color: #5f594d;
   line-height: 1.5;
+  font-size: 14px;
 }
 
+/* Image */
 .complaint-image {
-  width: min(100%, 360px);
+  width: 100%;
   max-height: 240px;
   object-fit: cover;
   border-radius: 12px;
   border: 1px solid rgba(108, 92, 70, 0.2);
-  margin: 2px 0 16px;
+  margin-bottom: 16px;
   display: block;
 }
 
+/* Grid for meta info */
 .complaint-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(180px, 1fr));
   gap: 12px;
+  margin-bottom: 16px;
 }
 
 .complaint-grid > div {
   border: 1px solid rgba(108, 92, 70, 0.18);
   border-radius: 11px;
   background: rgba(255, 255, 255, 0.66);
-  padding: 9px 10px;
+  padding: 10px;
+  transition: background 0.2s;
+}
+
+.complaint-grid > div:hover {
+  background: rgba(255, 255, 255, 0.8);
 }
 
 .complaint-grid label {
@@ -99,6 +120,37 @@
   font-weight: 600;
 }
 
+/* Admin status update */
+.admin-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.admin-actions label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #5f594d;
+}
+
+.admin-actions select {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid #c7c7c7;
+  background: #fff;
+  font-size: 14px;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.admin-actions select:focus {
+  outline: none;
+  border-color: #845827;
+  box-shadow: 0 0 0 2px rgba(132, 88, 39, 0.2);
+}
+
+/* Responsive */
 @media (max-width: 700px) {
   .complaint-grid {
     grid-template-columns: 1fr;
